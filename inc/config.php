@@ -54,7 +54,7 @@ return [
 
     // Administrácia denného menu: /admin
     // Heslo zmeníte takto: php -r "echo password_hash('NOVE_HESLO', PASSWORD_DEFAULT);"
-    'admin_password_hash' => '$2y$12$dtY93bJjgSAfV0/E92AoeOXPnWrayq/U2fqDy2myIoWY6amN0Oo5C',
+    'admin_password_hash' => '$2y$12$4ZqoDJQv3EZojkZv1rqK0eEdgfhgzs46yM.VdUhzy5HtGUeBW6z.K',
 
     // Tajný kľúč na ochranu formulárov (náhodný reťazec).
     'secret' => 'bf37ab975f4389c3a62389427a0d6984fdb5ef3b31ea1eea',

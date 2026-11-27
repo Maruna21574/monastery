@@ -1,0 +1,205 @@
+@use 'variables' as *;
+
+// ===== Tlačidlá =====
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  padding: .95em 1.6em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: .95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s $ease;
+  &:hover { transform: translateY(-2px); }
+  &:active { transform: none; }
+
+  &--gold {
+    background: $gold; color: $dark;
+    box-shadow: 0 12px 30px -12px rgba($gold, .7);
+    &:hover { background: $gold-lt; box-shadow: 0 18px 36px -14px rgba($gold, .85); }
+  }
+  &--glass {
+    background: rgba($white, .1);
+    border-color: rgba($white, .28);
+    color: $white;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    &:hover { background: rgba($white, .2); }
+  }
+  &--dark {
+    background: $dark; color: $cream;
+    &:hover { background: $rust; }
+  }
+  &--outline {
+    border-color: rgba($ink, .2); color: $ink;
+    &:hover { background: $ink; color: $cream; border-color: $ink; }
+  }
+  &--light {
+    background: $cream; color: $dark;
+    &:hover { background: $white; }
+  }
+  &--sm { padding: .7em 1.2em; font-size: .875rem; }
+  &--lg { padding: 1.1em 1.9em; font-size: 1rem; }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 2.25rem;
+}
+
+// ===== Nadpisy sekcií =====
+.label {
+  display: block;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: $rust;
+  margin-bottom: 1rem;
+  &--gold { color: $gold; }
+  &--center { text-align: center; }
+}
+.sec-title {
+  font-size: clamp(2.3rem, 4.8vw, 4rem);
+  line-height: 1.05;
+  em { color: $rust; }
+  &--light { color: $cream; em { color: $gold; } }
+}
+.sec-head {
+  max-width: 52rem;
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  &__text { margin-top: 1.25rem; color: $muted; font-size: 1.1rem; max-width: 40rem; }
+  &--split {
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+  &__side {
+    max-width: 26rem;
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    p { color: $muted; }
+    .sec--dark & p { color: rgba($cream, .65); }
+  }
+}
+
+// ===== Sekcie =====
+.sec {
+  padding-block: clamp(5rem, 9vw, 8rem);
+  &--cream { background: $cream; }
+  &--sand { background: $sand; }
+  &--dark { background: $dark; color: $cream; }
+  &--flush-top { padding-top: 0; }
+  &--tight { padding-block: clamp(3.5rem, 6vw, 5rem); }
+}
+
+// ===== Karty =====
+.cards {
+  display: grid;
+  gap: 1.25rem;
+  @include up($bp-sm) { grid-template-columns: 1fr 1fr; }
+  &--3 { @include up($bp-lg) { grid-template-columns: repeat(3, 1fr); } }
+  &--4 { @include up($bp-lg) { grid-template-columns: repeat(4, 1fr); } }
+}
+.card {
+  padding: 2rem 1.85rem;
+  background: $card;
+  border: 1px solid $line;
+  border-radius: $r;
+  transition: transform .4s $ease, box-shadow .4s;
+  h3 { font-size: 1.85rem; }
+  p { margin-top: .6rem; color: $muted; }
+  &:hover { transform: translateY(-4px); box-shadow: $shadow; }
+}
+
+// ===== Čipy =====
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.75rem;
+  &--center { justify-content: center; }
+  &--lg .chip { padding: .75rem 1.35rem; font-size: 1rem; background: $card; }
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid $line;
+  font-size: .92rem;
+  font-weight: 500;
+  line-height: 1.2;
+  i {
+    width: .8rem; height: .8rem;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgba($white, .45);
+  }
+  small { font-size: .75rem; opacity: .6; }
+  .sec--dark & { border-color: $line-dark; color: rgba($cream, .9); }
+  &--btn {
+    transition: background-color .2s, color .2s, border-color .2s;
+    &:hover { border-color: rgba($ink, .35); }
+    .sec--dark &:hover { border-color: rgba($cream, .45); }
+    &.is-active { background: $dark; color: $cream; border-color: $dark; }
+    .sec--dark &.is-active { background: $gold; color: $dark; border-color: $gold; }
+  }
+}
+
+// ===== Drobnosti =====
+.notice {
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: rgba($gold, .16);
+  border-left: 3px solid $gold;
+  a { font-weight: 600; }
+}
+.fineprint { margin-top: 1.5rem; font-size: .9rem; color: $muted; }
+
+.allergens {
+  font-family: $sans;
+  font-style: normal;
+  font-size: .72em;
+  font-weight: 500;
+  color: $muted;
+  opacity: .75;
+  white-space: nowrap;
+  cursor: help;
+  &::before { content: '('; }
+  &::after { content: ')'; }
+}
+
+.pulse {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba($gold, .7); }
+  70% { box-shadow: 0 0 0 9px rgba($gold, 0); }
+  100% { box-shadow: 0 0 0 0 rgba($gold, 0); }
+}
+
+.prose {
+  max-width: 46rem;
+  h2 { font-size: 2.1rem; margin: 2.5rem 0 .75rem; &:first-child { margin-top: 0; } }
+  p { color: $muted; }
+  a { color: $rust; }
+}

@@ -1,0 +1,166 @@
+@use 'variables' as *;
+
+.form-card {
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: $r-lg;
+  background: $card;
+  border: 1px solid $line;
+  box-shadow: $shadow;
+  scroll-margin-top: 110px;
+  > h2 { font-size: clamp(2rem, 3.4vw, 2.6rem); }
+  > p { margin: .4rem 0 1.75rem; color: $muted; }
+}
+
+.form-grid {
+  display: grid;
+  gap: 1.1rem 1rem;
+  @include up($bp-sm) { grid-template-columns: 1fr 1fr; }
+}
+.field {
+  display: grid;
+  gap: .4rem;
+  &--full { grid-column: 1 / -1; }
+  label { font-size: .88rem; font-weight: 600; }
+  input, select, textarea {
+    width: 100%;
+    padding: .9rem 1rem;
+    border-radius: 14px;
+    border: 1px solid $line;
+    background: $cream;
+    font-size: 1rem;
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
+    &::placeholder { color: rgba($muted, .6); }
+    &:hover { border-color: rgba($ink, .25); }
+    &:focus { outline: none; border-color: $gold; background: $white; box-shadow: 0 0 0 4px rgba($gold, .2); }
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    padding-right: 2.75rem;
+    background: $cream url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2320160f' stroke-width='1.5'/%3E%3C/svg%3E") right 1.1rem center no-repeat;
+  }
+  textarea { resize: vertical; min-height: 120px; }
+  &.has-error {
+    input, select, textarea { border-color: #b0291b; background: #fff5f3; }
+    .field__error { display: block; }
+  }
+  &__error { display: none; color: #b0291b; font-size: .85rem; }
+}
+.check {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  font-weight: 400 !important;
+  font-size: .9rem !important;
+  color: $muted;
+  cursor: pointer;
+  input { width: 1.15rem; height: 1.15rem; flex-shrink: 0; margin-top: .2rem; padding: 0; accent-color: $rust; }
+  a { color: $rust; }
+}
+.field--check.has-error .check { color: #b0291b; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.inquiry__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+  p { color: $muted; font-size: .95rem; a { color: $ink; font-weight: 600; text-decoration: none; border-bottom: 1px solid $gold; } }
+}
+.submit {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: 1.05rem 1.8rem;
+  border-radius: 999px;
+  background: $gold;
+  color: $dark;
+  font-weight: 600;
+  box-shadow: 0 12px 30px -12px rgba($gold, .7);
+  transition: background-color .25s, transform .25s $ease;
+  span { transition: transform .25s $ease; }
+  &:hover { background: $gold-lt; transform: translateY(-2px); span { transform: translateX(4px); } }
+}
+.inquiry__status {
+  display: none;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  font-weight: 500;
+  &.is-success { display: block; background: #e9f3e4; color: #2d5a1f; }
+  &.is-error { display: block; background: #fbe9e6; color: #8e2414; }
+}
+.inquiry.is-loading [data-submit] { opacity: .6; pointer-events: none; }
+.inquiry.is-done .form-grid,
+.inquiry.is-done .inquiry__foot { display: none; }
+
+// ===== Karta s dopytom: kontakt vľavo, formulár vpravo =====
+.inquiry-card {
+  display: grid;
+  overflow: hidden;
+  border-radius: $r-lg;
+  background: $card;
+  border: 1px solid $line;
+  box-shadow: $shadow;
+  @include up($bp-md) { grid-template-columns: 5fr 7fr; }
+
+  &__side {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: clamp(2rem, 4vw, 3rem);
+    color: $cream;
+    background: $dark;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba($dark, .72) 0%, rgba($dark, .88) 55%, rgba($dark, .96) 100%);
+    }
+  }
+  &__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  &__title { font-size: clamp(2.2rem, 3.6vw, 3.2rem); line-height: 1.05; em { color: $gold; } }
+  &__text { margin-top: 1rem; color: rgba($cream, .75); max-width: 24rem; }
+
+  &__contacts {
+    display: grid;
+    gap: 1.1rem;
+    > div { padding-top: 1.1rem; border-top: 1px solid $line-dark; }
+    dt {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: $gold;
+      margin-bottom: .2rem;
+    }
+    dd { margin: 0; color: rgba($cream, .85); }
+    a { text-decoration: none; &:hover { color: $gold; } }
+  }
+  &__phone { font-family: $serif; font-size: 1.9rem; line-height: 1.1; color: $cream; }
+
+  &__form {
+    padding: clamp(1.75rem, 4vw, 3rem);
+    .field input, .field select, .field textarea { padding: .8rem 1rem; }
+    .field textarea { min-height: 100px; }
+  }
+}
+
+.faq-layout {
+  display: grid;
+  gap: 2rem 4rem;
+  align-items: start;
+  @include up($bp-md) { grid-template-columns: 1fr 1.6fr; }
+  .faq { margin-top: 0; }
+}

@@ -1,0 +1,12 @@
+@use 'variables' as *;
+
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; font-size: 11pt; }
+  .header, .footer, .float-cta, .phero, .skip-link, .menu-modal, .sec--cream { display: none !important; }
+  .sec { padding: 0 !important; background: none !important; }
+  .days { display: block !important; }
+  .day { break-inside: avoid; margin-bottom: .5rem; box-shadow: none !important; transform: none !important; background: #fff !important; color: #000 !important; border: 1px solid #ccc; }
+  .weekly-box { break-inside: avoid; }
+  .js [data-reveal] { opacity: 1 !important; transform: none !important; }
+}

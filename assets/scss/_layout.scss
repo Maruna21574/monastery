@@ -1,0 +1,274 @@
+@use 'variables' as *;
+
+// ===== Hlavička – priehľadná nad fotkou, po skrolovaní tmavé sklo =====
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  color: $cream;
+  background: linear-gradient(180deg, rgba($dark, .55), rgba($dark, 0));
+  transition: background-color .35s, box-shadow .35s;
+  &.is-scrolled {
+    background: rgba($dark, .82);
+    backdrop-filter: saturate(1.3) blur(16px);
+    -webkit-backdrop-filter: saturate(1.3) blur(16px);
+    box-shadow: 0 1px 0 $line-dark;
+  }
+  &__inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: $header-h;
+    transition: height .35s $ease;
+  }
+  &.is-scrolled &__inner { height: 72px; }
+  &__logo {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    img { height: 68px; width: auto; transition: height .35s $ease; }
+  }
+  &.is-scrolled &__logo img { height: 56px; }
+
+  &__nav { margin-left: auto; }
+  &__links {
+    display: flex;
+    gap: clamp(1.25rem, 2.4vw, 2.5rem);
+    a {
+      position: relative;
+      font-size: .95rem;
+      font-weight: 500;
+      color: rgba($cream, .8);
+      text-decoration: none;
+      transition: color .2s;
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%; bottom: -.6rem;
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: $gold;
+        transform: translateX(-50%) scale(0);
+        transition: transform .3s $ease;
+      }
+      &:hover { color: $white; }
+      &[aria-current='page'] { color: $white; &::after { transform: translateX(-50%) scale(1); } }
+    }
+  }
+  &__mobile { display: none; }
+  &__actions {
+    margin-left: auto;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  &__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    .icon { width: 1rem; height: 1rem; color: $gold; }
+    font-size: .92rem;
+    font-weight: 500;
+    color: rgba($cream, .8);
+    text-decoration: none;
+    white-space: nowrap;
+    &:hover { color: $gold; }
+  }
+
+  @include down($bp-lg) {
+    &__phone { display: none; }
+    &__nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 120px $gutter 2.5rem;
+      background: $dark;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .35s, visibility .35s;
+      &.is-open { opacity: 1; visibility: visible; }
+    }
+    &__links {
+      flex-direction: column;
+      gap: 0;
+      li { border-bottom: 1px solid $line-dark; }
+      a {
+        display: block;
+        padding: 1rem 0;
+        font-family: $serif;
+        font-size: clamp(2.2rem, 9vw, 3rem);
+        line-height: 1.1;
+        color: $cream;
+        &::after { left: auto; right: 0; top: 50%; bottom: auto; width: 8px; height: 8px; }
+      }
+    }
+    &__mobile {
+      display: grid;
+      gap: .75rem;
+      margin-top: 2.5rem;
+      p { color: rgba($cream, .55); font-size: .9rem; margin-top: .5rem; }
+    }
+  }
+  @include down($bp-sm) { &__menu-btn { display: none; } }
+}
+.nav-open .header {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: $dark;
+}
+
+.burger {
+  display: none;
+  position: relative;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba($cream, .3);
+  span {
+    position: absolute;
+    left: 14px; right: 14px;
+    height: 1.5px;
+    background: $cream;
+    transition: transform .35s $ease, top .35s $ease;
+    &:nth-child(1) { top: 19px; }
+    &:nth-child(2) { top: 27px; }
+  }
+  &[aria-expanded='true'] {
+    span:nth-child(1) { top: 23px; transform: rotate(45deg); }
+    span:nth-child(2) { top: 23px; transform: rotate(-45deg); }
+  }
+  @include down($bp-lg) { display: block; }
+}
+
+// ===== Pätička =====
+.footer {
+  background: $dark;
+  color: $cream;
+  padding: clamp(5rem, 9vw, 7rem) 0 0;
+  a { text-decoration: none; }
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+  &__brand {
+    max-width: 26rem;
+    img { height: 64px; width: auto; margin-bottom: 1.25rem; }
+    p { color: rgba($cream, .6); }
+  }
+  &__call {
+    text-align: right;
+    p { color: rgba($cream, .55); font-size: .95rem; }
+    a {
+      display: block;
+      font-family: $serif;
+      font-size: clamp(2.6rem, 6.5vw, 5rem);
+      line-height: 1.05;
+      color: $gold;
+      transition: color .25s;
+      &:hover { color: $gold-lt; }
+    }
+    @include down($bp-md) { text-align: left; }
+  }
+  &__cols {
+    display: grid;
+    gap: 2.5rem 2rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: clamp(2.5rem, 5vw, 3.5rem);
+    border-top: 1px solid $line-dark;
+    @include up($bp-sm) { grid-template-columns: 1fr 1fr; }
+    @include up($bp-md) { grid-template-columns: repeat(4, 1fr); }
+    h2 {
+      font-family: $sans;
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: $gold;
+      margin-bottom: 1rem;
+    }
+    p { color: rgba($cream, .72); }
+  }
+  &__link {
+    display: inline-block;
+    margin-top: .9rem;
+    font-weight: 600;
+    font-size: .92rem;
+    color: $cream;
+    border-bottom: 1px solid $gold;
+    padding-bottom: 2px;
+    &:hover { color: $gold; }
+  }
+  &__nav { display: grid; gap: .4rem; a { color: rgba($cream, .72); &:hover { color: $gold; } } }
+  &__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(3rem, 6vw, 4rem);
+    padding: 1.75rem 0;
+    border-top: 1px solid $line-dark;
+    font-size: .85rem;
+    color: rgba($cream, .45);
+    a:hover { color: $gold; }
+  }
+  @include down($bp-md) { padding-bottom: 80px; }
+}
+.hours {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .35rem 1.25rem;
+  dt { color: rgba($cream, .55); }
+  dd { margin: 0; color: $cream; }
+}
+
+// ===== Plávajúce tlačidlo „Dnešné menu“ =====
+.float-cta {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 60;
+  display: flex;
+  gap: .5rem;
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+  transition: opacity .4s, transform .4s $ease;
+  &.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+  .nav-open &, .modal-open & { opacity: 0; pointer-events: none; }
+
+  &__menu, &__call {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    padding: 1rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: .95rem;
+    text-decoration: none;
+    box-shadow: 0 20px 40px -14px rgba(0, 0, 0, .55);
+    transition: transform .25s $ease, background-color .25s;
+    &:hover { transform: translateY(-2px); }
+  }
+  &__menu { background: $gold; color: $dark; .pulse { color: $dark; } &:hover { background: $gold-lt; } }
+  &__call {
+    display: none;
+    background: rgba($dark, .88);
+    color: $cream;
+    backdrop-filter: blur(10px);
+  }
+  @include down($bp-md) {
+    left: .75rem; right: .75rem; bottom: .75rem;
+    &__menu, &__call { flex: 1; }
+    &__call { display: inline-flex; }
+  }
+}

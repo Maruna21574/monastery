@@ -1,0 +1,244 @@
+@use 'variables' as *;
+
+// ===== Vyskakovacie okno s denným menu =====
+.mmodal {
+  width: min(960px, calc(100% - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $ink;
+  overflow: visible;
+  &::backdrop {
+    background: rgba(10, 6, 4, .65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  &[open] { animation: modalIn .5s $ease; }
+  &[open]::backdrop { animation: fadeIn .35s ease; }
+
+  &__panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    border-radius: $r-lg;
+    background: $cream;
+    box-shadow: 0 50px 120px -30px rgba(0, 0, 0, .7);
+  }
+
+  // --- Ľavý tmavý panel ---
+  &__side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2.25rem 1.75rem 1.75rem;
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgba($rust, .35), transparent 70%),
+      $dark;
+    color: $cream;
+  }
+  &__logo { height: 46px; width: auto; align-self: flex-start; margin-bottom: 2rem; opacity: .95; }
+  &__title { font-size: 2.6rem; line-height: 1; }
+  &__meta { margin-top: .6rem; color: rgba($cream, .6); font-size: .92rem; line-height: 1.45; }
+
+  &__days {
+    display: grid;
+    gap: .35rem;
+    margin: 2rem 0 1.5rem;
+  }
+  &__day-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .8rem 1rem;
+    border-radius: 14px;
+    color: rgba($cream, .75);
+    text-align: left;
+    transition: background-color .25s, color .25s;
+    .short { display: none; }
+    &:hover { background: rgba($white, .06); color: $cream; }
+    &.is-active {
+      background: $gold;
+      color: $dark;
+      .mmodal__day-date { color: rgba($dark, .65); }
+    }
+  }
+  &__day-name { font-weight: 600; }
+  &__day-date { font-size: .82rem; color: rgba($cream, .45); }
+  &__range {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid $line-dark;
+    font-size: .82rem;
+    color: rgba($cream, .5);
+    line-height: 1.5;
+    span { color: $gold; }
+  }
+
+  // --- Pravá časť s jedlami ---
+  &__main {
+    position: relative;
+    padding: 2.25rem 2.25rem 1.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  &__close {
+    position: absolute;
+    top: 1.25rem; right: 1.25rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: $sand;
+    transition: background-color .2s, color .2s, transform .3s $ease;
+    &:hover { background: $dark; color: $cream; transform: rotate(90deg); }
+  }
+
+  &__menu {
+    animation: fadeIn .35s ease;
+    &[hidden] { display: none; }
+  }
+  &__menu-head {
+    display: flex;
+    align-items: baseline;
+    gap: .9rem;
+    margin-bottom: 1.25rem;
+    padding-right: 3rem;
+    h3 { font-size: 2.3rem; line-height: 1; }
+    span { color: $muted; font-size: .95rem; }
+  }
+  &__dish {
+    padding: .95rem 0;
+    border-top: 1px solid $line;
+    small {
+      display: block;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: $muted;
+      margin-bottom: .15rem;
+    }
+    p { font-size: 1.06rem; line-height: 1.4; }
+    &--soup {
+      border-top: 0;
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+      background: $sand;
+      margin-bottom: .5rem;
+      small { color: $rust; }
+      p { font-family: $serif; font-size: 1.45rem; line-height: 1.2; }
+    }
+  }
+  &__closed { font-family: $serif; font-style: italic; font-size: 1.4rem; color: $muted; padding: 1rem 0; }
+  &__price {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: .75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 16px;
+    background: $dark;
+    color: $cream;
+    span { font-size: .9rem; color: rgba($cream, .7); }
+    strong { font-family: $serif; font-weight: 400; font-size: 2rem; line-height: 1; color: $gold; }
+  }
+
+  &__weekly {
+    margin-top: 1.75rem;
+    h4 {
+      font-family: $serif;
+      font-weight: 400;
+      font-size: 1.4rem;
+      margin-bottom: .5rem;
+      span { font-family: $sans; font-size: .85rem; color: $muted; }
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 0 1.5rem;
+      grid-template-columns: 1fr 1fr;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .75rem;
+      padding: .55rem 0;
+      border-bottom: 1px solid $line;
+      font-size: .9rem;
+      line-height: 1.35;
+    }
+    b { font-weight: 600; color: $rust; white-space: nowrap; }
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  &__link {
+    font-weight: 600;
+    font-size: .92rem;
+    text-decoration: none;
+    border-bottom: 1px solid $gold;
+    padding-bottom: 2px;
+    &:hover { color: $rust; }
+  }
+
+  // --- Tablet ---
+  @include down($bp-md) {
+    &__panel { grid-template-columns: 1fr; }
+    &__side { padding: 1.5rem 1.5rem 1.25rem; }
+    &__logo, &__range, &__meta { display: none; }
+    &__title { font-size: 2rem; padding-right: 3rem; }
+    &__days {
+      grid-template-columns: repeat(5, 1fr);
+      gap: .35rem;
+      margin: 1.1rem 0 0;
+    }
+    &__day-btn {
+      flex-direction: column;
+      gap: .1rem;
+      padding: .6rem .25rem;
+      border-radius: 12px;
+      text-align: center;
+      background: rgba($white, .06);
+      .long { display: none; }
+      .short { display: inline; }
+    }
+    &__day-date { font-size: .72rem; }
+    &__main { padding: 1.5rem; }
+    &__close { top: 1.1rem; right: 1.1rem; background: rgba($white, .1); color: $cream; }
+  }
+
+  // --- Mobil: okno sa vysunie zdola ---
+  @include down($bp-sm) {
+    width: 100%;
+    margin: auto 0 0;
+    &[open] { animation: sheetUp .45s $ease; }
+    &__panel {
+      max-height: 92vh;
+      max-height: 92dvh;
+      border-radius: $r-lg $r-lg 0 0;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    &__weekly ul { grid-template-columns: 1fr; }
+    &__menu-head { padding-right: 0; }
+  }
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

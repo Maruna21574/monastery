@@ -52,6 +52,38 @@ return [
     ],
     'lunch' => ['days' => 'Pondelok – Piatok', 'time' => '11:00 – 14:00'],
 
+
+    // ===== Kalkulačka cateringu a osláv ("Zostavte si ponuku") =====
+    // !!! CENY SÚ ZÁSTUPNÉ – PRED ZVEREJNENÍM ICH UPRAVTE NA SKUTOČNÉ !!!
+    // pp = cena na osobu (€), fixed = jednorazová cena (€). 'show_price' => false cenu skryje
+    // (návštevník potom len zostaví výber a odošle dopyt).
+    'calc' => [
+        'show_price' => true,
+        'min_guests' => 10,
+        'max_guests' => 200,
+        'spread'     => 0.10,   // odhad sa zobrazí ako rozpätie ±10 %
+        'events' => [
+            'svadba'   => ['label' => 'Svadba',               'type' => 'Svadba',                                  'menu' => 'slavnostne'],
+            'oslava'   => ['label' => 'Narodeniny / jubileum','type' => 'Rodinná oslava / narodeniny / jubileum',  'menu' => 'zaklad'],
+            'krstiny'  => ['label' => 'Krstiny',              'type' => 'Krstiny',                                 'menu' => 'zaklad'],
+            'firma'    => ['label' => 'Firemná akcia',        'type' => 'Firemná akcia / večierok',                'menu' => 'bufet'],
+            'kar'      => ['label' => 'Smútočné posedenie',   'type' => 'Smútočné posedenie (kar)',                'menu' => 'zaklad'],
+            'ine'      => ['label' => 'Iná akcia',            'type' => 'Iné',                                     'menu' => 'zaklad'],
+        ],
+        'menus' => [
+            'zaklad'     => ['name' => 'Domáce menu',        'desc' => 'Polievka, hlavné jedlo s prílohou a domáci dezert.', 'pp' => 14],
+            'slavnostne' => ['name' => 'Slávnostné menu',    'desc' => 'Predjedlo, polievka, hlavné jedlo, dezert a večerný chod.', 'pp' => 24],
+            'bufet'      => ['name' => 'Teplý a studený bufet', 'desc' => 'Výber teplých jedál a studených misiek, hostia sa obslúžia sami.', 'pp' => 18],
+            'misy'       => ['name' => 'Studené misy',       'desc' => 'Obložené misy, predjedlá a šaláty na pohostenie.', 'pp' => 9],
+        ],
+        'extras' => [
+            'napoje'  => ['name' => 'Nápojový balíček',        'desc' => 'Nealko a čapované pivo počas akcie.',              'pp' => 10,  'where' => 'sala'],
+            'obsluha' => ['name' => 'Obsluha počas akcie',     'desc' => 'Čašníci, ktorí sa starajú o hostí.',               'pp' => 4,   'where' => 'sala'],
+            'vyzdoba' => ['name' => 'Výzdoba stolov',          'desc' => 'Prestretie, obrúsky, štóly a dekorácie podľa predstáv.', 'pp' => 3, 'where' => 'all'],
+            'sala'    => ['name' => 'Prenájom spoločenskej sály', 'desc' => 'Priestor na celú akciu.',                       'fixed' => 150, 'where' => 'sala'],
+            'dovoz'   => ['name' => 'Dovoz a donáška',         'desc' => 'Jedlo privezieme na vaše miesto.',                 'fixed' => 30, 'where' => 'dovoz'],
+        ],
+    ],
     // Administrácia denného menu: /admin
     // Heslo zmeníte takto: php -r "echo password_hash('NOVE_HESLO', PASSWORD_DEFAULT);"
     'admin_password_hash' => '$2y$12$4ZqoDJQv3EZojkZv1rqK0eEdgfhgzs46yM.VdUhzy5HtGUeBW6z.K',

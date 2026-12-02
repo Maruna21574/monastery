@@ -7,7 +7,7 @@ $page += [
     'og_image'    => 'assets/img/og-image.jpg',
     'body_class'  => '',
 ];
-$fullTitle = $page['title'] ? $page['title'] . ' | ' . cfg('name') : cfg('name') . ' – ' . cfg('tagline') . ' | Kláštor pod Znievom';
+$fullTitle = $page['title'] ? $page['title'] . ' | ' . cfg('name') : cfg('name') . ' Kláštor pod Znievom – denné menu a oslavy';
 $canonical = abs_url($page['slug']);
 
 $nav = [
@@ -95,7 +95,9 @@ if ($same) { $schema['sameAs'] = $same; }
                 <?php endforeach; ?>
             </ul>
             <div class="header__mobile">
-                <button class="btn btn--gold" type="button" data-menu-open>Denné menu</button>
+                <a class="btn btn--gold" href="tel:<?= e(cfg('phone_href')) ?>" data-reserve-open>Rezervovať stôl</a>
+                <a class="btn btn--glass" href="<?= e(($page['slug'] ?? '') === 'catering' || ($page['slug'] ?? '') === '' ? '#ponuka' : url('catering') . '#ponuka') ?>">Zostaviť ponuku</a>
+                <button class="btn btn--glass" type="button" data-menu-open>Denné menu</button>
                 <a class="btn btn--glass" href="tel:<?= e(cfg('phone_href')) ?>"><?= e(cfg('phone')) ?></a>
                 <p><?= e(full_address()) ?></p>
             </div>
@@ -103,7 +105,7 @@ if ($same) { $schema['sameAs'] = $same; }
 
         <div class="header__actions">
             <a class="header__phone" href="tel:<?= e(cfg('phone_href')) ?>"><?= icon('phone') ?><?= e(cfg('phone')) ?></a>
-            <button class="btn btn--gold btn--sm header__menu-btn" type="button" data-menu-open>Denné menu</button>
+            <a class="btn btn--gold btn--sm header__menu-btn" href="<?= e(($page['slug'] ?? '') === 'catering' ? '#ponuka' : (($page['slug'] ?? '') === '' ? '#ponuka' : url('catering') . '#ponuka')) ?>">Zostaviť ponuku</a>
             <button class="burger" type="button" aria-controls="hlavne-menu" aria-expanded="false" aria-label="Otvoriť navigáciu" data-burger><span></span><span></span></button>
         </div>
     </div>

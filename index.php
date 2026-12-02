@@ -26,11 +26,11 @@ include __DIR__ . '/inc/header.php';
 
     <div class="wrap hero__inner">
         <div class="hero__content">
-            <p class="label label--gold">Hostinec · Kláštor pod Znievom</p>
-            <h1 class="hero__title">Vitajte v hostinci<br><em>Monastery</em></h1>
+            <h1 class="hero__title" data-split="now">Vitajte v hostinci<br><em>Monastery</em></h1>
             <p class="hero__lead">Denné menu každý pracovný deň, catering na svadby a oslavy a priestory, kde sa dobre oslavuje.</p>
             <div class="btn-row">
-                <button class="btn btn--gold btn--lg" type="button" data-menu-open>Zobraziť denné menu</button>
+                <a class="btn btn--gold btn--lg" href="tel:<?= e(cfg('phone_href')) ?>" data-reserve-open>Rezervovať stôl</a>
+                <button class="btn btn--glass btn--lg" type="button" data-menu-open>Denné menu</button>
                 <a class="btn btn--glass btn--lg" href="<?= e(url('oslavy-a-priestory')) ?>">Oslavy a svadby</a>
             </div>
         </div>
@@ -75,21 +75,13 @@ include __DIR__ . '/inc/header.php';
     </div>
 </section>
 
-<!-- ===== PRUH S INFORMÁCIAMI ===== -->
-<section class="infobar" aria-label="Základné informácie">
-    <div class="wrap infobar__inner">
-        <div class="infobar__item"><small>Otvorené</small><strong><?= e(cfg('hours')[0]['days']) ?> <?= e(cfg('hours')[0]['time']) ?></strong><span><?= e(cfg('hours')[1]['days']) ?> <?= e(cfg('hours')[1]['time']) ?></span></div>
-        <div class="infobar__item"><small>Denné menu</small><strong><?= e(cfg('lunch.days')) ?> <?= e(cfg('lunch.time')) ?></strong><span>od <?= e($minPrice) ?> s polievkou</span></div>
-        <div class="infobar__item"><small>Kde nás nájdete</small><strong><?= e(cfg('address.street')) ?></strong><span><?= e(cfg('address.city')) ?> · <a href="<?= e(maps_link()) ?>" target="_blank" rel="noopener">Navigovať</a></span></div>
-        <a class="infobar__call" href="tel:<?= e(cfg('phone_href')) ?>"><small>Rezervácie a oslavy</small><strong><?= e(cfg('phone')) ?></strong></a>
-    </div>
-</section>
+
 
 <!-- ===== ÚVODNÉ SLOVO ===== -->
 <section class="sec sec--cream welcome">
     <div class="wrap welcome__inner" data-reveal>
         <img src="<?= e(url('assets/img/brand/logo-round-dark.png')) ?>" alt="" width="720" height="720" loading="lazy">
-        <p class="welcome__text">Hostinec v srdci Kláštora pod Znievom. Varíme poctivú domácu kuchyňu, čapujeme pivo a&nbsp;radi s&nbsp;vami oslávime aj tie najdôležitejšie chvíle.</p>
+        <p class="welcome__text" data-lit>Hostinec v srdci Kláštora pod Znievom. Varíme poctivú domácu kuchyňu, čapujeme pivo a&nbsp;radi s&nbsp;vami oslávime aj tie najdôležitejšie chvíle.</p>
     </div>
 </section>
 
@@ -141,8 +133,8 @@ include __DIR__ . '/inc/header.php';
 <section class="sec sec--dark feature">
     <div class="wrap feature__grid">
         <div class="feature__media" data-reveal>
-            <figure class="feature__img feature__img--main"><?= gimg('oslava-16', 'Sála pripravená na svadbu', '', '(max-width: 900px) 90vw, 40vw') ?></figure>
-            <figure class="feature__img feature__img--float"><?= gimg('oslava-04', 'Detail slávnostnej obrúsky', '', '(max-width: 900px) 50vw, 20vw') ?></figure>
+            <figure class="feature__img feature__img--main" data-parallax="-0.05"><?= gimg('oslava-16', 'Sála pripravená na svadbu', '', '(max-width: 900px) 90vw, 40vw') ?></figure>
+            <figure class="feature__img feature__img--float" data-parallax="0.12"><?= gimg('oslava-04', 'Detail slávnostnej obrúsky', '', '(max-width: 900px) 50vw, 20vw') ?></figure>
         </div>
         <div class="feature__text" data-reveal>
             <p class="label label--gold">Oslavy a svadby</p>
@@ -175,9 +167,31 @@ include __DIR__ . '/inc/header.php';
                     <li><strong>Navrhneme</strong><span>Menu, porcie a cenu doladíme spolu.</span></li>
                     <li><strong>Uvaríme</strong><span>V deň akcie všetko čerstvé a načas.</span></li>
                 </ol>
-                <a class="btn btn--dark" href="<?= e(url('catering')) ?>">Viac o cateringu</a>
+                <div class="btn-row">
+                    <a class="btn btn--gold" href="#ponuka">Zostaviť ponuku a cenu</a>
+                    <a class="btn btn--dark" href="<?= e(url('catering')) ?>">Viac o cateringu</a>
+                </div>
             </div>
         </div>
+    </div>
+</section>
+
+<!-- ===== KALKULAČKA PONUKY ===== -->
+<?php include __DIR__ . '/inc/partials/calculator.php'; ?>
+
+<!-- ===== PREČO K NÁM ===== -->
+<section class="sec sec--dark why-sec">
+    <div class="wrap">
+        <header class="sec-head" data-reveal>
+            <p class="label label--gold">Prečo k nám</p>
+            <h2 class="sec-title sec-title--light">Čo si u nás hostia <em>pochvaľujú</em></h2>
+        </header>
+        <ol class="why">
+            <li class="why__row" data-reveal><span class="why__num">01</span><h3 class="why__title">Veľké porcie</h3><p class="why__text">Poctivé porcie a prijateľné ceny, ako nám to radi píšu hostia.</p></li>
+            <li class="why__row" data-reveal><span class="why__num">02</span><h3 class="why__title">Domáce žemle</h3><p class="why__text">Vlastné domáce žemle, ktoré si hostia pravidelne pochvaľujú.</p></li>
+            <li class="why__row" data-reveal><span class="why__num">03</span><h3 class="why__title">Milá obsluha</h3><p class="why__text">Ochotný personál od denného obeda až po veľkú svadbu.</p></li>
+            <li class="why__row" data-reveal><span class="why__num">04</span><h3 class="why__title">Dosť miesta na parkovanie</h3><p class="why__text">Pri hostinci zaparkujete bez hľadania a stresu.</p></li>
+        </ol>
     </div>
 </section>
 
@@ -211,6 +225,15 @@ include __DIR__ . '/inc/header.php';
     </div>
 </section>
 
+<!-- ===== RECENZIE ===== -->
+<?php include __DIR__ . '/inc/partials/reviews.php'; ?>
+
+<!-- ===== ČASTÉ OTÁZKY ===== -->
+<?php include __DIR__ . '/inc/partials/faq.php'; ?>
+
+<!-- ===== KDE NÁS NÁJDETE ===== -->
+<?php include __DIR__ . '/inc/partials/find-us.php'; ?>
+
 <!-- ===== VÝZVA ===== -->
 <section class="sec sec--cream sec--flush-top">
     <div class="wrap">
@@ -222,6 +245,7 @@ include __DIR__ . '/inc/header.php';
                 <p>Zavolajte nám alebo pošlite nezáväzný dopyt. Termín, menu aj výzdobu doladíme spolu.</p>
                 <div class="btn-row">
                     <a class="btn btn--gold btn--lg" href="tel:<?= e(cfg('phone_href')) ?>"><?= e(cfg('phone')) ?></a>
+                    <a class="btn btn--glass btn--lg" href="#ponuka">Zostaviť ponuku</a>
                     <a class="btn btn--glass btn--lg" href="<?= e(url('kontakt#dopyt')) ?>">Napísať dopyt</a>
                 </div>
             </div>

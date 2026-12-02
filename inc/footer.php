@@ -24,6 +24,7 @@
                 <dl class="hours">
                     <?php foreach (cfg('hours') as $h): ?><dt><?= e($h['days']) ?></dt><dd><?= e($h['time']) ?></dd><?php endforeach; ?>
                 </dl>
+                <a class="footer__link" href="tel:<?= e(cfg('phone_href')) ?>" data-reserve-open>Rezervovať stôl</a>
             </div>
             <div>
                 <h2>Denné menu</h2>
@@ -56,6 +57,7 @@
 </div>
 
 <?php include __DIR__ . '/partials/menu-modal.php'; ?>
+<?php include __DIR__ . '/partials/reserve-modal.php'; ?>
 
 <script src="<?= e(asset('assets/js/main.js')) ?>" defer></script>
 </body>

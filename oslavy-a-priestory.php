@@ -14,7 +14,7 @@ $hero = [
     'title'   => 'Oslávte to <em>u nás</em>',
     'lead'    => 'Poskytneme priestor, uvaríme, prestrieme a obslúžime – vy sa venujete hosťom.',
     'image'   => 'oslava-16',
-    'actions' => '<a class="btn btn--gold" href="#dopyt">Overiť voľný termín</a><a class="btn btn--glass" href="tel:' . e(cfg('phone_href')) . '">' . e(cfg('phone')) . '</a>',
+    'actions' => '<a class="btn btn--gold" href="#dopyt">Overiť voľný termín</a><a class="btn btn--glass" href="' . e(url('catering')) . '#ponuka">Zostaviť ponuku</a><a class="btn btn--glass" href="tel:' . e(cfg('phone_href')) . '">' . e(cfg('phone')) . '</a>',
 ];
 include __DIR__ . '/inc/partials/page-hero.php';
 ?>

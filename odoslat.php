@@ -53,6 +53,7 @@ $data = [
     'type'    => $clean('type', 80),
     'date'    => $clean('date', 20),
     'guests'  => $clean('guests', 10),
+    'time'    => $clean('time', 5),
     'name'    => $clean('name', 120),
     'phone'   => $clean('phone', 40),
     'email'   => $clean('email', 160),
@@ -76,6 +77,9 @@ if (empty($_POST['consent'])) {
 if ($data['date'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['date'])) {
     $errors['date'] = 'Neplatný dátum.';
 }
+if ($data['time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $data['time'])) {
+    $errors['time'] = 'Neplatný čas.';
+}
 if ($errors) {
     respond(false, 'Skontrolujte prosím zvýraznené polia.', $errors);
 }
@@ -95,6 +99,7 @@ $lines = [
     str_repeat('=', 40),
     'Typ akcie:     ' . ($data['type'] ?: '—'),
     'Dátum:         ' . $dateHuman,
+    'Čas:           ' . ($data['time'] ?: '—'),
     'Počet hostí:   ' . ($data['guests'] ?: '—'),
     '',
     'Meno:          ' . $data['name'],

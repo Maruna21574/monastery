@@ -14,7 +14,7 @@ $hero = [
     'title'   => 'Catering <em>na vašu akciu</em>',
     'lead'    => 'Domáca kuchyňa z nášho hostinca na vašej oslave, svadbe či firemnej akcii. Menu zostavíme spolu – podľa počtu hostí, chuti aj rozpočtu.',
     'image'   => 'oslava-15',
-    'actions' => '<a class="btn btn--gold" href="#dopyt">Nezáväzný dopyt</a><a class="btn btn--glass" href="tel:' . e(cfg('phone_href')) . '">' . e(cfg('phone')) . '</a>',
+    'actions' => '<a class="btn btn--gold" href="#ponuka">Zostaviť ponuku</a><a class="btn btn--glass" href="#dopyt">Nezáväzný dopyt</a><a class="btn btn--glass" href="tel:' . e(cfg('phone_href')) . '">' . e(cfg('phone')) . '</a>',
 ];
 include __DIR__ . '/inc/partials/page-hero.php';
 ?>
@@ -85,10 +85,12 @@ include __DIR__ . '/inc/partials/page-hero.php';
     </div>
 </section>
 
+<?php include __DIR__ . '/inc/partials/calculator.php'; ?>
+
 <?php
 $inq = [
     'label' => 'Catering',
-    'title' => 'Nezáväzný <em>dopyt</em>',
+    'title' => 'Radšej <em>napísať</em>?',
     'text'  => 'Napíšte nám, čo oslavujete a pre koľko ľudí. Ozveme sa s návrhom menu a cenou.',
     'image' => 'oslava-15',
 ];

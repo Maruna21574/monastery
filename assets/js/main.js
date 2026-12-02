@@ -110,6 +110,24 @@
     $$('[data-menu-open]').forEach((b) => b.addEventListener('click', () => { location.href = (document.querySelector('link[rel=canonical]')?.href || '/').replace(/\/[^/]*$/, '/') + 'denne-menu'; }));
   }
 
+  /* ---------- Vyskakovacie okno s rezerváciou ---------- */
+  const rmodal = $('[data-reserve-modal]');
+  if (rmodal && typeof rmodal.showModal === 'function') {
+    const openReserve = () => {
+      setNav(false);
+      if (modal && modal.open) modal.close();
+      const date = $('[data-reserve-date]', rmodal);
+      if (date) date.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      rmodal.showModal();
+      document.body.classList.add('modal-open');
+    };
+    $$('[data-reserve-open]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openReserve(); }));
+    $$('[data-reserve-close]', rmodal).forEach((b) => b.addEventListener('click', () => rmodal.close()));
+    rmodal.addEventListener('close', () => document.body.classList.remove('modal-open'));
+    rmodal.addEventListener('click', (e) => { if (e.target === rmodal) rmodal.close(); });
+    if (location.hash === '#rezervacia') openReserve();
+  }
+
   $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
 
   /* ---------- Filter galérie ---------- */
@@ -281,4 +299,280 @@
       track.scrollTo({ left: end ? 0 : track.scrollLeft + step(), behavior: 'smooth' });
     });
   });
+})();
+
+/* ---------- Efekty: ukazovateľ skrolovania a reflektor na dlaždiciach ---------- */
+(() => {
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  let ticking = false;
+  const update = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
+    ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+
+  if (matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.tile').forEach((t) => {
+      t.addEventListener('pointermove', (e) => {
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+})();
+
+/* ---------- Pohyb: nadpisy po slovách, parallax, rozsvecovanie textu, magnetické tlačidlá ---------- */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const desktop = matchMedia('(min-width: 900px)');
+
+  /* Rozdelenie textu na slová (zachová <em> aj <br>) */
+  const wrapWords = (root, cls) => {
+    let i = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/([ \t\r\n]+)/).forEach((part) => {
+            if (!part) return;
+            if (/^[ \t\r\n]+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span');
+            if (cls === 'lw') {
+              w.className = 'lw';
+              w.textContent = part;
+            } else {
+              w.className = 'w';
+              const inner = document.createElement('span');
+              inner.className = 'wi';
+              inner.style.setProperty('--i', i++);
+              inner.textContent = part;
+              w.appendChild(inner);
+            }
+            frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(root);
+  };
+
+  /* Nadpisy: slová vyjazdia, keď sa nadpis objaví na obrazovke */
+  const titles = $$('[data-split], .sec-title, .phero__title, .cta__title');
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('is-in');
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 }) : null;
+
+  titles.forEach((el) => {
+    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+    wrapWords(el, 'w');
+    el.classList.add('is-split');
+    if (el.dataset.split === 'now' || el.classList.contains('phero__title') || !io) {
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
+    } else {
+      io.observe(el);
+    }
+  });
+
+  /* Úvodný text: slová sa rozsvecujú podľa skrolovania */
+  const lit = document.querySelector('[data-lit]');
+  let litWords = [];
+  if (lit) {
+    wrapWords(lit, 'lw');
+    litWords = Array.from(lit.querySelectorAll('.lw'));
+  }
+
+  /* Parallax, hero a rozsvecovanie textu: jeden rAF cyklus */
+  const para = $$('[data-parallax]').map((el) => ({ el, k: parseFloat(el.dataset.parallax) || 0 }));
+  const heroSlides = document.querySelector('.hero__slides');
+  const hero = document.querySelector('.hero');
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = innerHeight;
+    if (heroSlides && hero && desktop.matches && scrollY < hero.offsetHeight + 100) {
+      heroSlides.style.transform = 'translate3d(0,' + (scrollY * 0.22).toFixed(1) + 'px,0)';
+    }
+    if (desktop.matches) {
+      para.forEach(({ el, k }) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        const d = (r.top + r.height / 2) - vh / 2;
+        el.style.translate = '0 ' + (d * k).toFixed(1) + 'px';
+      });
+    }
+    if (lit && litWords.length) {
+      const r = lit.getBoundingClientRect();
+      const p = clamp((vh * 0.85 - r.top) / (vh * 0.3 + r.height), 0, 1);
+      const n = Math.round(p * litWords.length);
+      litWords.forEach((w, i) => w.classList.toggle('on', i < n));
+    }
+  };
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  frame();
+
+  /* Magnetické tlačidlá (len myš) */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('.btn--lg, .header__actions .btn').forEach((b) => {
+      b.addEventListener('pointermove', (e) => {
+        const r = b.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) * 0.18;
+        const y = (e.clientY - (r.top + r.height / 2)) * 0.28;
+        b.style.translate = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
+      });
+      b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+    });
+  }
+})();
+
+/* ===== Kalkulačka ponuky (catering / oslavy) ===== */
+(function () {
+  const root = document.querySelector('[data-calc]');
+  if (!root) return;
+  const $ = (s, r = root) => r.querySelector(s);
+  const $$ = (s, r = root) => Array.from(r.querySelectorAll(s));
+  const cfg = JSON.parse($('[data-calc-config]').textContent);
+  const fmt = (n) => Math.round(n).toLocaleString('sk-SK').replace(/ /g, ' ') + ' €';
+  const round10 = (n) => Math.round(n / 10) * 10;
+  const panels = $$('[data-panel]');
+  const dots = $$('[data-step-dot]');
+  const nav = $('.calc__nav');
+  const back = $('[data-back]'), next = $('[data-next]'), hint = $('[data-hint]');
+  const range = $('[data-g-range]'), out = $('[data-g-out]');
+  const hints = ['Vyberte typ akcie.', 'Nastavte počet hostí a miesto.', 'Vyberte jedlo a doplnky.', ''];
+  let step = 1;
+  let menuTouched = false;
+
+  const val = (name) => $(`input[name="${name}"]:checked`)?.value;
+  const guests = () => +range.value;
+  const place = () => val('place') || 'sala';
+
+  function syncExtras() {
+    const p = place();
+    $$('.opt--check').forEach((el) => {
+      const w = el.dataset.where;
+      const show = w === 'all' || w === p;
+      el.hidden = !show;
+      if (!show) $('input', el).checked = false;
+    });
+  }
+  function setGuests(n) {
+    n = Math.max(+range.min, Math.min(+range.max, n));
+    range.value = n;
+    out.textContent = n;
+  }
+  function lines() {
+    const g = guests();
+    const res = [];
+    const menu = $('input[name="menu"]:checked');
+    let total = 0;
+    if (menu) {
+      const a = +menu.dataset.pp * g;
+      total += a;
+      res.push({ n: menu.closest('.opt').querySelector('strong').textContent, d: `${g} × ${fmt(+menu.dataset.pp)}`, a });
+    }
+    $$('input[name="extra"]:checked').forEach((cb) => {
+      const a = cb.dataset.pp ? +cb.dataset.pp * g : +cb.dataset.fixed;
+      total += a;
+      res.push({ n: cb.dataset.name, d: cb.dataset.pp ? `${g} × ${fmt(+cb.dataset.pp)}` : 'jednorazovo', a });
+    });
+    return { res, total };
+  }
+  function summaryText() {
+    const ev = cfg.events[val('ev')];
+    const { res, total } = lines();
+    const t = ['Dopyt zostavený v kalkulačke na webe.', `Akcia: ${ev?.label || '—'}`, `Hostia: ${guests()}`, `Miesto: ${place() === 'sala' ? 'u nás v hostinci' : 'catering k zákazníkovi'}`, 'Výber:'];
+    res.forEach((l) => t.push(` - ${l.n}` + (cfg.showPrice ? ` (${l.d} = ${fmt(l.a)})` : '')));
+    if (cfg.showPrice) t.push(`Orientačná cena: ${fmt(round10(total * (1 - cfg.spread)))} – ${fmt(round10(total * (1 + cfg.spread)))} (cca ${fmt(total / guests())} / osoba)`);
+    const note = $('[data-note]').value.trim();
+    if (note) t.push('', 'Poznámka zákazníka:', note);
+    return t.join('\n');
+  }
+  function renderResult() {
+    const ev = cfg.events[val('ev')];
+    const { res, total } = lines();
+    $('[data-r-title]').textContent = `${ev?.label || 'Akcia'} pre ${guests()} hostí`;
+    const ul = $('[data-r-lines]');
+    ul.innerHTML = '';
+    res.forEach((l) => {
+      const li = document.createElement('li');
+      const left = document.createElement('span');
+      left.textContent = l.n;
+      if (cfg.showPrice) { const s = document.createElement('small'); s.textContent = l.d; left.appendChild(s); }
+      li.appendChild(left);
+      if (cfg.showPrice) { const r = document.createElement('span'); r.textContent = fmt(l.a); li.appendChild(r); }
+      ul.appendChild(li);
+    });
+    if (cfg.showPrice) {
+      $('[data-r-total]').textContent = `${fmt(round10(total * (1 - cfg.spread)))} – ${fmt(round10(total * (1 + cfg.spread)))}`;
+      $('[data-r-pp]').textContent = `cca ${fmt(total / guests())} na osobu`;
+    }
+    const f = $('.calc__form');
+    f.elements.type.value = ev?.type || 'Iné';
+    f.elements.guests.value = guests();
+    f.elements.message.value = summaryText();
+  }
+  function canNext() {
+    if (step === 1) return !!val('ev');
+    if (step === 3) return !!val('menu');
+    return true;
+  }
+  function show(n, focus) {
+    step = n;
+    panels.forEach((p) => p.classList.toggle('is-active', +p.dataset.panel === n));
+    dots.forEach((d, i) => { d.classList.toggle('is-active', i + 1 === n); d.classList.toggle('is-done', i + 1 < n); });
+    back.hidden = n === 1;
+    nav.classList.toggle('is-last', n === 4);
+    hint.textContent = hints[n - 1];
+    next.disabled = !canNext();
+    if (n === 2 || n === 3) syncExtras();
+    if (n === 4) renderResult();
+    if (focus) root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  root.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.name === 'ev') {
+      const m = cfg.events[t.value]?.menu;
+      if (m && !menuTouched) { const r = $(`input[name="menu"][value="${m}"]`); if (r) r.checked = true; }
+    }
+    if (t.name === 'menu') menuTouched = true;
+    if (t.name === 'place') {
+      syncExtras();
+      const sala = $('input[name="extra"][value="sala"]'), dovoz = $('input[name="extra"][value="dovoz"]');
+      if (sala) sala.checked = place() === 'sala';
+      if (dovoz) dovoz.checked = place() === 'dovoz';
+    }
+    next.disabled = !canNext();
+  });
+  range.addEventListener('input', () => { out.textContent = range.value; });
+  $('[data-g-minus]').addEventListener('click', () => setGuests(guests() - 5));
+  $('[data-g-plus]').addEventListener('click', () => setGuests(guests() + 5));
+  next.addEventListener('click', () => { if (canNext() && step < 4) show(step + 1, true); });
+  back.addEventListener('click', () => { if (step > 1) show(step - 1, true); });
+  $('[data-note]').addEventListener('input', () => { $('.calc__form').elements.message.value = summaryText(); });
+  dots.forEach((d, i) => d.addEventListener('click', () => { if (i + 1 < step) show(i + 1, true); }));
+
+  // predvolený výber z odkazu: /catering?akcia=svadba#ponuka
+  const pre = new URLSearchParams(location.search).get('akcia');
+  const preEl = pre && $(`input[name="ev"][value="${CSS.escape(pre)}"]`);
+  if (preEl) { preEl.checked = true; preEl.dispatchEvent(new Event('change', { bubbles: true })); }
+  syncExtras();
+  const salaBox = $('input[name="extra"][value="sala"]');
+  if (salaBox) salaBox.checked = true;
+  show(1);
 })();
